@@ -2,7 +2,7 @@
 
 Ask a question in plain English and get an answer based on your own document, not on the AI model's memory.
 
-**Status:** in progress. Steps 1 to 3 of 6 are done, and I am working on step 4.
+**Status:** in progress. Steps 1 to 5 of 6 are done, and I am working on step 6, the web page.
 
 ## The problem
 
@@ -24,12 +24,37 @@ flowchart TD
     subgraph Q["Answer a question (every time)"]
         E["User question"] --> F["Find the most similar chunks"]
         F --> G["Gemini writes an answer from those chunks"]
-        G --> H["Answer and its source"]
+        G --> H["Answer"]
     end
     D --> F
 ```
 
 An **embedding** is a list of numbers that represents the meaning of a text. Texts with similar meanings get similar numbers, so the app can search by meaning and not only by exact words.
+
+## See it work
+
+**It searches by meaning.** The question says "holidays", a word that is not in the handbook, and the search still finds the leave policy:
+
+```text
+Question: How many holidays do I get?
+
+Leave policy
+Each employee gets 23 days of paid leave per year. ...
+```
+
+**It answers from the document:**
+
+```text
+Ask a question: is there tea allowance allowed or not?
+Yes, there is a tea allowance. Every employee receives 2 free boxes of tea each month.
+```
+
+**It says so when the answer is missing.** The handbook says nothing about wifi:
+
+```text
+Ask a question: What is the office wifi password?
+I don't know.
+```
 
 ## Progress
 
@@ -37,24 +62,23 @@ An **embedding** is a list of numbers that represents the meaning of a text. Tex
 flowchart LR
     S1["1. Set up project"]:::done --> S2["2. Connect Gemini"]:::done
     S2 --> S3["3. Split document"]:::done
-    S3 --> S4["4. Store and search"]:::now
-    S4 --> S5["5. Answer with RAG"]:::next
-    S5 --> S6["6. Web page"]:::next
+    S3 --> S4["4. Store and search"]:::done
+    S4 --> S5["5. Answer with RAG"]:::done
+    S5 --> S6["6. Web page"]:::now
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
     classDef now fill:#f9a825,color:#000000,stroke:#c17900
-    classDef next fill:#eceff1,color:#000000,stroke:#90a4ae
 ```
 
-Green is done, yellow is in progress, and grey is next.
+Green is done and yellow is in progress.
 
 | Step | What it does | File | Status |
 |---|---|---|---|
 | 1 | Set up the project and its packages | `pyproject.toml` | Done |
 | 2 | Ask Gemini a question from Python | `ask.py` | Done |
 | 3 | Split the document into chunks | `split.py` | Done |
-| 4 | Store the chunks and search them by meaning | | In progress |
-| 5 | Answer questions using the chunks found | | Next |
-| 6 | Build a web page with Streamlit | | Next |
+| 4 | Store the chunks and search them by meaning | `search.py` | Done |
+| 5 | Answer questions using the chunks found | `rag.py` | Done |
+| 6 | Build a web page with Streamlit | | In progress |
 
 ## Tools and why I chose them
 
@@ -83,6 +107,8 @@ You need [uv](https://docs.astral.sh/uv/) and a free [Gemini API key](https://ai
    ```bash
    uv run ask.py
    uv run split.py
+   uv run search.py
+   uv run rag.py
    ```
 
 The `.env` file is ignored by Git, so the key is never uploaded.
@@ -90,7 +116,6 @@ The `.env` file is ignored by Git, so the key is never uploaded.
 ## Planned improvements
 
 - Show which part of the document each answer came from
-- Say "I don't know" when the answer is not in the document
 - Test answer quality with a small set of questions
 - Support PDF files
 - Add screenshots, a short demo video and a live link
