@@ -4,6 +4,8 @@ Ask a question in plain English and get an answer based on your own document, no
 
 **[Try the live app](https://bluebird-handbook-assistant.streamlit.app)** (it may take a moment to wake up)
 
+**[Watch the 44-second demo video](demo.mp4)**
+
 ![The web page answers a question about holidays and shows the handbook sections it used](screenshot.png)
 
 ## The problem
@@ -121,4 +123,3 @@ The `.env` file is ignored by Git, so the key is never uploaded.
 
 - Test answer quality with a small set of questions
 - Support PDF files
-- Add a short demo video
