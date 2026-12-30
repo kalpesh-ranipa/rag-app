@@ -2,7 +2,7 @@
 
 Ask a question in plain English and get an answer based on your own document, not on the AI model's memory.
 
-**Status:** in progress. Steps 1 to 5 of 6 are done, and I am working on step 6, the web page.
+![The web page answers a question about holidays and shows the handbook sections it used](screenshot.png)
 
 ## The problem
 
@@ -24,7 +24,7 @@ flowchart TD
     subgraph Q["Answer a question (every time)"]
         E["User question"] --> F["Find the most similar chunks"]
         F --> G["Gemini writes an answer from those chunks"]
-        G --> H["Answer"]
+        G --> H["Answer and the sections used"]
     end
     D --> F
 ```
@@ -33,13 +33,11 @@ An **embedding** is a list of numbers that represents the meaning of a text. Tex
 
 ## See it work
 
-**It searches by meaning.** The question says "holidays", a word that is not in the handbook, and the search still finds the leave policy:
+**It searches by meaning.** The question says "holidays", a word that is not in the handbook, and the app still finds the leave policy:
 
 ```text
 Question: How many holidays do I get?
-
-Leave policy
-Each employee gets 23 days of paid leave per year. ...
+Answer: Each employee gets 23 days of paid leave per year.
 ```
 
 **It answers from the document:**
@@ -64,12 +62,9 @@ flowchart LR
     S2 --> S3["3. Split document"]:::done
     S3 --> S4["4. Store and search"]:::done
     S4 --> S5["5. Answer with RAG"]:::done
-    S5 --> S6["6. Web page"]:::now
+    S5 --> S6["6. Web page"]:::done
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
-    classDef now fill:#f9a825,color:#000000,stroke:#c17900
 ```
-
-Green is done and yellow is in progress.
 
 | Step | What it does | File | Status |
 |---|---|---|---|
@@ -78,7 +73,13 @@ Green is done and yellow is in progress.
 | 3 | Split the document into chunks | `split.py` | Done |
 | 4 | Store the chunks and search them by meaning | `search.py` | Done |
 | 5 | Answer questions using the chunks found | `rag.py` | Done |
-| 6 | Build a web page with Streamlit | | In progress |
+| 6 | Build a web page with Streamlit | `app.py` | Done |
+
+## Problems I solved
+
+**The model was too busy.** Gemini sometimes returned a "high demand" error, and the app failed. I added a backup model, so the app tries a second one when the first fails.
+
+**A wrong "I don't know".** The app could not answer "How many holidays do I get?" The page showed that search had found the right section, so the problem was the prompt. I told the model to match by meaning and not by exact words, which fixed it. Then I checked that it still says "I don't know" to a question the handbook cannot answer.
 
 ## Tools and why I chose them
 
@@ -102,20 +103,18 @@ You need [uv](https://docs.astral.sh/uv/) and a free [Gemini API key](https://ai
    uv sync
    ```
 
-4. Run the parts that are ready:
+4. Start the web page:
 
    ```bash
-   uv run ask.py
-   uv run split.py
-   uv run search.py
-   uv run rag.py
+   uv run streamlit run app.py
    ```
+
+To see each step on its own, run `ask.py`, `split.py`, `search.py` or `rag.py` with `uv run`.
 
 The `.env` file is ignored by Git, so the key is never uploaded.
 
 ## Planned improvements
 
-- Show which part of the document each answer came from
 - Test answer quality with a small set of questions
 - Support PDF files
-- Add screenshots, a short demo video and a live link
+- Add a short demo video and a live link
