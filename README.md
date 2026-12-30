@@ -2,6 +2,8 @@
 
 Ask a question in plain English and get an answer based on your own document, not on the AI model's memory.
 
+**[Try the live app](https://bluebird-handbook-assistant.streamlit.app)** (it may take a moment to wake up)
+
 ![The web page answers a question about holidays and shows the handbook sections it used](screenshot.png)
 
 ## The problem
@@ -63,6 +65,7 @@ flowchart LR
     S3 --> S4["4. Store and search"]:::done
     S4 --> S5["5. Answer with RAG"]:::done
     S5 --> S6["6. Web page"]:::done
+    S6 --> S7["7. Live link"]:::done
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
 ```
 
@@ -74,6 +77,7 @@ flowchart LR
 | 4 | Store the chunks and search them by meaning | `search.py` | Done |
 | 5 | Answer questions using the chunks found | `rag.py` | Done |
 | 6 | Build a web page with Streamlit | `app.py` | Done |
+| 7 | Put the app online with Streamlit Community Cloud | `app.py` | Done |
 
 ## Problems I solved
 
@@ -117,4 +121,4 @@ The `.env` file is ignored by Git, so the key is never uploaded.
 
 - Test answer quality with a small set of questions
 - Support PDF files
-- Add a short demo video and a live link
+- Add a short demo video
