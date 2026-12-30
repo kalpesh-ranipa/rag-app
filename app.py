@@ -24,7 +24,7 @@ def answer_question(question, results):
     context = "\n\n".join(result.page_content for result in results)
     prompt = f"""Answer the question using only the context below.
 The question may use different words from the context, so match by meaning, not by exact words.
-If the answer is not in the context, say "I don't know."
+If the answer is not in the context, say "I don't know. Otherwise, answer in one short, friendly sentence and do not mention the context."
 
 Context:
 {context}
@@ -38,7 +38,23 @@ Question: {question}"""
 
 # The web page
 st.title("Bluebird Handbook Assistant")
-question = st.text_input("Ask a question about the handbook")
+question = st.text_input("Ask a question about the handbook", key="question")
+
+
+def use_sample(sample):
+    st.session_state.question = sample
+
+
+st.caption("New here? Click a sample question:")
+samples = [
+    "How many holidays do I get?",
+    "Who pays for my hotel?",
+    "Can I work from home?",
+    "What is the office wifi password?",
+]
+with st.container(horizontal=True):
+    for sample in samples:
+        st.button(sample, on_click=use_sample, args=[sample])
 
 if question:
     with st.spinner("Reading the handbook..."):
